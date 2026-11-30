@@ -18,7 +18,7 @@ export default function SkinGallery() {
     let alive = true;
     async function loadSkins() {
       if (!supabase) { setLoadError("The skin gallery is being configured. Please check back soon."); setLoading(false); return; }
-      const { data, error } = await supabase.from("skins").select("id,name,description,category,image_path,created_at").eq("published", true).order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("skins").select("id,name,description,category,image_path,created_at,downloadable").eq("published", true).order("created_at", { ascending: false });
       if (!alive) return;
       if (error) setLoadError("The skin collection couldn't be loaded. Please try again later.");
       else {
@@ -77,7 +77,7 @@ export default function SkinGallery() {
         <section className="skin-modal" role="dialog" aria-modal="true" aria-labelledby="skin-modal-title">
           <button className="skin-modal-close" onClick={() => setSelected(null)} aria-label="Close preview"><X size={20} /></button>
           <div className="skin-modal-preview"><SkinViewer3D skin={selected} /></div>
-          <div className="skin-modal-details"><span className="eyebrow orange">{selected.category || "MINECRAFT SKIN"}</span><h2 id="skin-modal-title">{selected.name}</h2><p>{selected.description || "A Minecraft skin from the Heroneon collection."}</p><div className="skin-modal-hint"><Rotate3D size={16} /> Drag to rotate · Scroll to zoom</div><a className="button button-primary" href={selected.image} download><ArrowDownToLine size={17} /> Download PNG</a></div>
+          <div className="skin-modal-details"><span className="eyebrow orange">{selected.category || "MINECRAFT SKIN"}</span><h2 id="skin-modal-title">{selected.name}</h2><p>{selected.description || "A Minecraft skin from the Heroneon collection."}</p><div className="skin-modal-hint"><Rotate3D size={16} /> Drag to rotate · Scroll to zoom</div>{selected.downloadable !== false ? <a className="button button-primary" href={selected.image} download><ArrowDownToLine size={17} /> Download PNG</a> : <p className="skin-download-disabled">Download unavailable for this commissioned skin.</p>}</div>
         </section>
       </div>}
     </main>

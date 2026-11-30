@@ -33,3 +33,12 @@ ADDITIONAL TABLE GRANTS
 If you already ran the earlier table SQL that only granted SELECT, run this additional SQL in Supabase SQL Editor so the admin can create/update/delete records (RLS policies still restrict those operations to your UID):
 
 GRANT INSERT, UPDATE, DELETE ON public.skins TO authenticated;
+
+
+DOWNLOAD PERMISSION OPTION
+Run this one-time migration in Supabase SQL Editor before deploying the downloadable toggle update:
+
+ALTER TABLE public.skins
+ADD COLUMN IF NOT EXISTS downloadable boolean NOT NULL DEFAULT true;
+
+In /admin, the “Allow PNG downloads” checkbox controls this value per skin. Checked = visitors see the Download PNG button; unchecked = the preview remains available but the download button is hidden. Existing skins default to downloadable.

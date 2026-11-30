@@ -56,3 +56,33 @@ button{font:inherit}
 /* Private Skin Vault admin */
 .admin-shell{min-height:100vh;padding:90px 22px 70px;background:radial-gradient(circle at 80% 10%,#526bff18,transparent 34%),var(--bg)}.admin-wrap{width:min(980px,100%);margin:0 auto}.admin-header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:25px 0 35px}.admin-header h1,.admin-login h1{font-size:clamp(36px,6vw,62px);letter-spacing:-3px;line-height:1;margin:12px 0}.admin-header h1 em,.admin-login h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1.4px var(--soft)}.admin-header p,.admin-login>p{color:var(--muted);font-size:13px;line-height:1.7}.admin-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,34px);margin-bottom:22px}.admin-login{width:min(460px,100%);margin:8vh auto 0}.admin-login label,.admin-form>label:not(.admin-file-label){display:flex;flex-direction:column;gap:8px;margin-top:20px;color:var(--soft);font-size:12px}.admin-login input,.admin-form input,.admin-form textarea{width:100%;padding:13px 14px;border-radius:9px;border:1px solid var(--line);background:#0d1222;color:var(--white);font:13px 'Outfit',sans-serif;outline:none}.admin-login input:focus,.admin-form input:focus,.admin-form textarea:focus{border-color:#526bff}.admin-login .button{width:100%;margin-top:22px}.admin-section-title{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}.admin-section-title h2{font-size:25px;letter-spacing:-.7px;margin-top:7px}.admin-form textarea{resize:vertical;line-height:1.6}.admin-form label>span{color:var(--muted)}.admin-file-label{display:flex;align-items:center;gap:12px;margin-top:22px;padding:17px;border:1px dashed #a9b7ff55;border-radius:10px;background:#526bff0c;color:var(--soft);font-size:12px;cursor:pointer}.admin-file-label input{display:none}.admin-help{font-size:11px;color:var(--muted);margin-top:10px}.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.admin-actions .button,.admin-header .button,.admin-section-title .button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.admin-error{color:#ff8b8b;font-size:12px;margin-top:16px;line-height:1.6}.admin-success{color:#7fe0ae;font-size:12px;margin-top:16px}.admin-back{display:inline-block;margin-top:20px;color:var(--soft);font-size:12px;text-decoration:none}.admin-back:hover{color:var(--white)}.admin-skin-list{display:flex;flex-direction:column}.admin-skin-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.admin-skin-row>img{width:48px;height:58px;object-fit:contain;image-rendering:pixelated;background:#202a49;border-radius:7px}.admin-skin-meta{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}.admin-skin-meta strong{font-size:13px;overflow-wrap:anywhere}.admin-skin-meta span{font-size:10px;color:var(--muted)}.admin-icon-button{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#11182b;color:var(--soft);cursor:pointer}.admin-icon-button:hover{border-color:#526bff}.admin-icon-button.danger:hover{border-color:#ff7777;color:#ff8b8b}.admin-empty{color:var(--muted);font-size:13px;padding:16px 0}.admin-icon-button:disabled,.admin-actions button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:600px){.admin-shell{padding:76px 14px 50px}.admin-header{align-items:flex-start;flex-direction:column}.admin-header h1{letter-spacing:-2px}.admin-skin-row{gap:9px}.admin-icon-button{width:32px;height:32px}.admin-card{padding:19px}}
+
+/* Per-skin download permission in the Skin Vault admin */
+.admin-download-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(169, 183, 255, 0.2);
+  border-radius: 12px;
+  background: rgba(169, 183, 255, 0.045);
+  cursor: pointer;
+}
+.admin-download-toggle input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #526BFF;
+  flex: 0 0 auto;
+}
+.admin-download-toggle span { display: grid; gap: 4px; }
+.admin-download-toggle strong { color: #F4F5FA; font-size: 0.95rem; }
+.admin-download-toggle small { color: #A9B7FF; line-height: 1.5; }
+.skin-download-disabled {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(169, 183, 255, 0.2);
+  border-radius: 999px;
+  color: #A9B7FF;
+  font-size: 0.9rem;
+}
