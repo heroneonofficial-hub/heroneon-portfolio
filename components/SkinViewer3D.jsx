@@ -2,12 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function SkinViewer3D({ skin, className = "" }) {
+export default function SkinViewer3D({ skin, className = "", interactive = true, width = 420, height = 520 }) {
   const canvasRef = useRef(null);
   const viewerRef = useRef(null);
+  const hostRef = useRef(null);
   const [error, setError] = useState(false);
+  const [inView, setInView] = useState(interactive);
+
+  // Only create card previews while they are near the viewport. This avoids
+  // creating dozens of WebGL contexts for a large skin collection.
+  useEffect(() => {
+    if (interactive || !hostRef.current || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.isIntersecting);
+    }, { rootMargin: "180px" });
+    observer.observe(hostRef.current);
+    return () => observer.disconnect();
+  }, [interactive]);
 
   useEffect(() => {
+    if (!inView) return;
     let active = true;
     let viewer;
 
@@ -17,14 +34,20 @@ export default function SkinViewer3D({ skin, className = "" }) {
         if (!active || !canvasRef.current) return;
         viewer = new skinview3d.SkinViewer({
           canvas: canvasRef.current,
-          width: 420,
-          height: 520,
+          width,
+          height,
           skin: skin.image
         });
-        viewer.controls.enableRotate = true;
-        viewer.controls.enableZoom = true;
+        viewer.controls.enableRotate = interactive;
+        viewer.controls.enableZoom = interactive;
         viewer.controls.enablePan = false;
-        viewer.animation = new skinview3d.IdleAnimation();
+        if (interactive) {
+          viewer.animation = new skinview3d.IdleAnimation();
+        } else {
+          // Static three-quarter pose for the gallery card.
+          viewer.playerObject.rotation.y = -0.38;
+          viewer.zoom = 0.88;
+        }
         viewerRef.current = viewer;
       } catch (err) {
         console.error("Could not load Minecraft skin preview:", err);
@@ -38,11 +61,11 @@ export default function SkinViewer3D({ skin, className = "" }) {
       if (viewer) viewer.dispose();
       viewerRef.current = null;
     };
-  }, [skin.image]);
+  }, [skin.image, interactive, width, height, inView]);
 
   return (
-    <div className={`skin-viewer-canvas ${className}`}>
-      <canvas ref={canvasRef} aria-label={`Interactive 3D preview of ${skin.name}`} />
+    <div ref={hostRef} className={`skin-viewer-canvas ${className}`}>
+      {inView && <canvas ref={canvasRef} aria-label={`${interactive ? "Interactive 3D" : "3D"} preview of ${skin.name}`} />}
       {error && <p className="skin-viewer-error">The 3D preview couldn't load. Please check the skin PNG.</p>}
     </div>
   );

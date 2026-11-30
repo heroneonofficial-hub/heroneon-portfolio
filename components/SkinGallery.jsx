@@ -61,7 +61,7 @@ export default function SkinGallery() {
             <div className="skin-grid">
               {visible.map((skin) => (
                 <button className="skin-card" key={skin.id} onClick={() => setSelected(skin)}>
-                  <div className="skin-card-art"><img src={skin.image} alt={`${skin.name} Minecraft skin`} loading="lazy" /><span className="skin-card-open"><Rotate3D size={15} /> VIEW 3D</span></div>
+                  <div className="skin-card-art"><SkinViewer3D skin={skin} className="skin-card-3d" interactive={false} width={260} height={220} /><span className="skin-card-open"><Rotate3D size={15} /> VIEW 3D</span></div>
                   <div className="skin-card-info"><span>{skin.category || "MINECRAFT SKIN"}</span><h2>{skin.name}</h2></div>
                 </button>
               ))}
