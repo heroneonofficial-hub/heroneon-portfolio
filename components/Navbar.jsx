@@ -1,14 +1,16 @@
- "use client";
+"use client";
 
 import { useState } from "react";
 import { Menu, X, Youtube } from "lucide-react";
+import Link from "next/link";
 
 const links = [
-  ["Home", "#home"],
-  ["Videos", "#videos"],
-  ["Livestreams", "#live"],
-  ["Character", "#character"],
-  ["About", "#about"]
+  ["Home", "/#home"],
+  ["Videos", "/#videos"],
+  ["Livestreams", "/#live"],
+  ["Character", "/#character"],
+  ["Skins", "/skins"],
+  ["About", "/#about"]
 ];
 
 export default function Navbar() {
@@ -16,12 +18,12 @@ export default function Navbar() {
 
   return (
     <nav className="navbar">
-      <a className="brand" href="#home" aria-label="Heroneon home">
+      <Link className="brand" href="/#home" aria-label="Heroneon home" onClick={() => setOpen(false)}>
         HERONEON<span>_YT</span><i />
-      </a>
+      </Link>
       <div className={`nav-links ${open ? "nav-open" : ""}`}>
         {links.map(([label, href]) => (
-          <a key={label} href={href} onClick={() => setOpen(false)}>{label}</a>
+          <Link key={label} href={href} onClick={() => setOpen(false)}>{label}</Link>
         ))}
         <a className="nav-youtube" href="https://www.youtube.com/@Heroneon_YT" target="_blank" rel="noreferrer">
           <Youtube size={16} /> YouTube
