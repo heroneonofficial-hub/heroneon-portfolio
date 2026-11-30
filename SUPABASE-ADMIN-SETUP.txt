@@ -1,0 +1,35 @@
+HERONEON SKIN VAULT — ADMIN DASHBOARD
+
+This update connects the existing /skins gallery to Supabase and adds a private /admin dashboard.
+
+REQUIRED VERCEL ENVIRONMENT VARIABLES
+NEXT_PUBLIC_SUPABASE_URL = your Supabase Project URL (without /rest/v1/)
+NEXT_PUBLIC_SUPABASE_ANON_KEY = your Supabase sb_publishable_... key
+
+Do NOT add an sb_secret_... key to NEXT_PUBLIC variables or browser code.
+
+SUPABASE CHECKLIST
+1. Authentication > Users: create your admin user.
+2. Authentication > Sign In / Providers: disable "Allow new users to sign up" after creating the admin user.
+3. Storage bucket: minecraft-skins, Public ON, PNG only, 5 MB max.
+4. Run the SQL that creates public.skins and its RLS policies.
+5. Run the four storage.objects policies for public read and admin-only insert/update/delete.
+6. Ensure the admin user's email is confirmed if email confirmation is enabled. If sign-in reports email not confirmed, open Authentication > Users, select the user, and confirm/verify the email using the dashboard's available action.
+
+DATABASE TABLE
+public.skins columns expected:
+id uuid, name text, description text, category text, image_path text, published boolean, created_at timestamptz.
+
+USAGE
+- Visit /admin and sign in with the Supabase admin user's email and password.
+- Upload a PNG (max 5 MB), add a name and optional description/category, then Publish skin.
+- The public /skins page reads published records from Supabase and builds public image URLs from the minecraft-skins bucket.
+- Edit and delete operations are protected by the RLS policies created for the admin user's UID.
+
+SECURITY
+The browser uses only the Supabase publishable key. Row Level Security and Storage policies enforce permissions. Never place the Supabase secret/service-role key in client code or NEXT_PUBLIC environment variables.
+
+ADDITIONAL TABLE GRANTS
+If you already ran the earlier table SQL that only granted SELECT, run this additional SQL in Supabase SQL Editor so the admin can create/update/delete records (RLS policies still restrict those operations to your UID):
+
+GRANT INSERT, UPDATE, DELETE ON public.skins TO authenticated;

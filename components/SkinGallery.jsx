@@ -1,26 +1,45 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowDownToLine, ArrowLeft, ArrowRight, Search, X, Rotate3D, Shirt } from "lucide-react";
 import SkinViewer3D from "@/components/SkinViewer3D";
-import skins from "@/data/skins.json";
+import { supabase, SKIN_BUCKET } from "@/lib/supabase";
 
 export default function SkinGallery() {
+  const [skins, setSkins] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [query, setQuery] = useState("");
   const [pageSize, setPageSize] = useState(20);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
 
+  useEffect(() => {
+    let alive = true;
+    async function loadSkins() {
+      if (!supabase) { setLoadError("The skin gallery is being configured. Please check back soon."); setLoading(false); return; }
+      const { data, error } = await supabase.from("skins").select("id,name,description,category,image_path,created_at").eq("published", true).order("created_at", { ascending: false });
+      if (!alive) return;
+      if (error) setLoadError("The skin collection couldn't be loaded. Please try again later.");
+      else {
+        setSkins((data || []).map(skin => {
+          const { data: publicData } = supabase.storage.from(SKIN_BUCKET).getPublicUrl(skin.image_path);
+          return { ...skin, image: publicData.publicUrl };
+        }));
+      }
+      setLoading(false);
+    }
+    loadSkins();
+    return () => { alive = false; };
+  }, []);
+
   const filtered = useMemo(() => skins.filter((skin) =>
     `${skin.name} ${skin.description || ""} ${skin.category || ""}`.toLowerCase().includes(query.toLowerCase())
-  ), [query]);
+  ), [skins, query]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
 
-  function updateQuery(value) {
-    setQuery(value);
-    setPage(1);
-  }
+  function updateQuery(value) { setQuery(value); setPage(1); }
 
   return (
     <main className="skins-page">
@@ -37,12 +56,12 @@ export default function SkinGallery() {
           <label className="skin-page-size">Show <select value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}><option value={20}>20</option><option value={50}>50</option><option value={100}>100</option></select> per page</label>
         </div>
 
-        {visible.length > 0 ? (
+        {loading ? <div className="skins-empty"><span className="eyebrow">LOADING COLLECTION</span><h2>Opening the vault…</h2></div> : loadError ? <div className="skins-empty"><span className="eyebrow">TEMPORARILY UNAVAILABLE</span><h2>Couldn't load the vault.</h2><p>{loadError}</p></div> : visible.length > 0 ? (
           <>
             <div className="skin-grid">
               {visible.map((skin) => (
                 <button className="skin-card" key={skin.id} onClick={() => setSelected(skin)}>
-                  <div className="skin-card-art"><img src={skin.preview || skin.image} alt={`${skin.name} Minecraft skin`} loading="lazy" /><span className="skin-card-open"><Rotate3D size={15} /> VIEW 3D</span></div>
+                  <div className="skin-card-art"><img src={skin.image} alt={`${skin.name} Minecraft skin`} loading="lazy" /><span className="skin-card-open"><Rotate3D size={15} /> VIEW 3D</span></div>
                   <div className="skin-card-info"><span>{skin.category || "MINECRAFT SKIN"}</span><h2>{skin.name}</h2></div>
                 </button>
               ))}
@@ -50,7 +69,7 @@ export default function SkinGallery() {
             <div className="skin-pagination"><span>Showing {((page - 1) * pageSize) + 1}–{Math.min(page * pageSize, filtered.length)} of {filtered.length}</span><div><button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} aria-label="Previous page"><ArrowLeft size={17} /></button><b>{page} / {totalPages}</b><button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} aria-label="Next page"><ArrowRight size={17} /></button></div></div>
           </>
         ) : (
-          <div className="skins-empty"><div className="skins-empty-icon"><Shirt size={30} /></div><span className="eyebrow">{query ? "NO MATCHES FOUND" : "YOUR COLLECTION STARTS HERE"}</span><h2>{query ? "No skins found." : "The vault is waiting."}</h2><p>{query ? "Try another skin name or clear your search." : "Minecraft skin PNGs haven't been added yet. Add your first skin to public/skins and list it in data/skins.json to see it here."}</p>{query && <button className="button button-ghost" onClick={() => updateQuery("")}>Clear search</button>}</div>
+          <div className="skins-empty"><div className="skins-empty-icon"><Shirt size={30} /></div><span className="eyebrow">{query ? "NO MATCHES FOUND" : "YOUR COLLECTION STARTS HERE"}</span><h2>{query ? "No skins found." : "The vault is waiting."}</h2><p>{query ? "Try another skin name or clear your search." : "No Minecraft skins have been published yet. Sign in to the admin dashboard to upload your first skin."}</p>{query && <button className="button button-ghost" onClick={() => updateQuery("")}>Clear search</button>}</div>
         )}
       </section>
 
